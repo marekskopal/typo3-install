@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Every request to a generated site answered 500: the nginx proxy sent its upstream name (`http_web`) as the `Host` header, and TYPO3 14 checks the raw `Host` header against `trustedHostsPattern` (not `X-Forwarded-Host`). The proxy now passes the client's `Host` header.
 - Choosing N languages or extensions in the multi-select registered only N-1.
 - Schema creation used the non-existent `database:updateschema` command. It now runs `typo3 setup` and keeps the custom `settings.php`. The `ms_web` package is generated before the first `composer install`, so its path repository resolves. Composer failures are no longer hidden by piping.
 - The default language is always asked in interactive mode.

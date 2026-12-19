@@ -46,6 +46,9 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Connection "";
 
+        # TYPO3 14 checks the raw Host header against trustedHostsPattern (VerifyHostHeader),
+        # so the upstream name (http_web) must not reach it.
+        proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

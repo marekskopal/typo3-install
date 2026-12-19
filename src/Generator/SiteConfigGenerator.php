@@ -42,6 +42,48 @@ class SiteConfigGenerator extends AbstractGenerator
 
         file_put_contents($configDir . '/config.yaml', $yaml);
         file_put_contents($configDir . '/csp.yaml', $this->buildCsp($extensions));
+
+        $this->writeMsWebSetDependencies($targetDir, $dependencies);
+    }
+
+    /**
+     * The order of a site's dependencies does not decide the order in which TYPO3 loads the sets: only the sets'
+     * own dependencies do. Without them, fluid-styled-content may load after ms_web and reset lib.contentElement
+     * (its template paths), or typo3-core after ms_web and overwrite lib.navigation. So the ms_web set depends on
+     * every other set of the site.
+     *
+     * @param list<string> $dependencies
+     */
+    private function writeMsWebSetDependencies(string $targetDir, array $dependencies): void
+    {
+        $setsDir = $targetDir . '/packages/ms_web/Configuration/Sets';
+        $dirs = is_dir($setsDir) ? glob($setsDir . '/*', GLOB_ONLYDIR) : false;
+        if ($dirs === false || $dirs === []) {
+            return;
+        }
+
+        $configFile = $dirs[0] . '/config.yaml';
+        $contents = file_exists($configFile) ? file_get_contents($configFile) : false;
+        if ($contents === false || preg_match('/^name:\s*(\S+)/m', $contents, $matches) !== 1) {
+            return;
+        }
+
+        $setDependencies = array_values(array_filter(
+            $dependencies,
+            static fn(string $dependency): bool => $dependency !== $matches[1],
+        ));
+        if ($setDependencies === []) {
+            return;
+        }
+
+        // drop a dependencies block left from an earlier run, then append the current one
+        $contents = (string) preg_replace('/^dependencies:\n(?:  - .*\n?)*/m', '', $contents);
+        $contents = rtrim($contents) . "\ndependencies:\n";
+        foreach ($setDependencies as $dependency) {
+            $contents .= sprintf("  - %s\n", $dependency);
+        }
+
+        file_put_contents($configFile, $contents);
     }
 
     /**

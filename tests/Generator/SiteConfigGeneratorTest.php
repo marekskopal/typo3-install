@@ -59,6 +59,36 @@ final class SiteConfigGeneratorTest extends TestCase
         self::assertStringContainsString("errorContentSource: 't3://page?uid=3'", $content);
     }
 
+    public function testMsWebSetDependsOnTheOtherSets(): void
+    {
+        $this->writeSet('vendor/marekskopal/typo3-core', 'MsCore', 'marekskopal/typo3-core');
+        $this->writeSet('vendor/marekskopal/typo3-faq', 'MsFaq', 'marekskopal/typo3-faq');
+        $this->writeSet('packages/ms_web', 'MsWeb', 'marekskopal/typo3-web', "label: MS - Web\n");
+
+        $config = [
+            'project_name' => 'Test Web',
+            'machine_name' => 'test-web',
+            'hostname' => 'testweb.cz',
+            'languages' => ['cs'],
+            'default_language' => 'cs',
+            'extensions' => [
+                ['name' => 'marekskopal/typo3-core', 'version' => '^14.1'],
+                ['name' => 'marekskopal/typo3-faq', 'version' => '^1.0'],
+            ],
+        ];
+        // a second run must not add a second dependencies block
+        (new SiteConfigGenerator())->generate($config, $this->tempDir);
+        (new SiteConfigGenerator())->generate($config, $this->tempDir);
+
+        $setConfig = file_get_contents($this->tempDir . '/packages/ms_web/Configuration/Sets/MsWeb/config.yaml');
+        self::assertSame(
+            "name: marekskopal/typo3-web\nlabel: MS - Web\ndependencies:\n"
+            . "  - typo3/fluid-styled-content\n  - typo3/seo-sitemap\n"
+            . "  - marekskopal/typo3-faq\n  - marekskopal/typo3-core\n",
+            $setConfig,
+        );
+    }
+
     public function testCspAllowsGoogleFontsOnlyWithTheExtension(): void
     {
         $config = [
@@ -105,6 +135,13 @@ final class SiteConfigGeneratorTest extends TestCase
         self::assertIsInt($enPos);
         self::assertIsInt($csPos);
         self::assertLessThan($csPos, $enPos);
+    }
+
+    private function writeSet(string $extDir, string $setDir, string $name, string $rest = ''): void
+    {
+        $dir = $this->tempDir . '/' . $extDir . '/Configuration/Sets/' . $setDir;
+        mkdir($dir, 0755, true);
+        file_put_contents($dir . '/config.yaml', 'name: ' . $name . "\n" . $rest);
     }
 
     private function removeDir(string $dir): void

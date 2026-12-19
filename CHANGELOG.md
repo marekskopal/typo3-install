@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Content elements and the navigation could render with the core and fluid-styled-content defaults instead of the theme's templates. TYPO3 orders sets by their own dependencies, not by the order of the site's `dependencies:` list, and the generated `ms_web` set had none, so fluid-styled-content could load after it and reset `lib.contentElement`. The `ms_web` set now depends on every other set of the site.
 - Choosing N languages or extensions in the multi-select registered only N-1.
 - Schema creation used the non-existent `database:updateschema` command. It now runs `typo3 setup` and keeps the custom `settings.php`. The `ms_web` package is generated before the first `composer install`, so its path repository resolves. Composer failures are no longer hidden by piping.
 - The default language is always asked in interactive mode.

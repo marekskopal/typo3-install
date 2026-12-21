@@ -125,6 +125,7 @@ The skill in `.claude/skills/typo3-web-install/` walks through it, including a D
 | `typo3-reference` | Reference/portfolio |
 | `typo3-team` | Team members list |
 | `typo3-timeline` | Timeline plugin |
+| `typo3-gallery` | Photo albums with a lightbox |
 | `typo3-darts` | Darts league plugin |
 | `typo3-mcp-server` | MCP server integration |
 | `typo3-mcp-docs` | MCP documentation plugin |
@@ -153,6 +154,7 @@ project/
 ├── public/                   # Web root
 │   ├── .htaccess             # TYPO3 v14.3 Apache rules
 │   └── fileadmin/.htaccess   # CSP hardening for user uploads (default file storage)
+├── bin/deploy.sh             # Server deploy: git pull, composer/pnpm install + build, extension:setup, caches
 ├── docker/                   # Apache vhost, PHP ini and the entrypoint (schema update on start)
 ├── proxy/                    # nginx reverse proxy with TLS
 ├── docker-compose.yml        # Docker setup (nginx proxy + PHP/Apache); not with --skip-docker

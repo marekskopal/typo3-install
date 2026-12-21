@@ -183,6 +183,7 @@ EXTENSIONS=(
     "typo3-reference|marekskopal/typo3-reference|^1.2|0|Reference/portfolio"
     "typo3-team|marekskopal/typo3-team|^1.0|0|Team members list"
     "typo3-timeline|marekskopal/typo3-timeline|^1.0|0|Timeline plugin"
+    "typo3-gallery|marekskopal/typo3-gallery|^1.0|0|Photo albums with a lightbox"
     "typo3-darts|marekskopal/typo3-darts|^1.0|0|Darts league plugin"
     "typo3-mcp-server|marekskopal/typo3-mcp-server|^1.4|0|MCP server integration"
     "typo3-mcp-docs|marekskopal/typo3-mcp-docs|^1.2|0|MCP documentation plugin"

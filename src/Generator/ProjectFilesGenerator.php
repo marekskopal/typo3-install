@@ -13,6 +13,9 @@ class ProjectFilesGenerator extends AbstractGenerator
         $this->copyTemplate('htaccess.txt', $targetDir, 'public/.htaccess');
         $this->copyTemplate('fileadmin-htaccess.txt', $targetDir, 'public/fileadmin/.htaccess');
 
+        $this->copyTemplate('bin/deploy.sh', $targetDir);
+        chmod($targetDir . '/bin/deploy.sh', 0755);
+
         $this->writeFile($targetDir . '/log/.gitkeep', '');
 
         $dirs = [$targetDir . '/var', $targetDir . '/log'];

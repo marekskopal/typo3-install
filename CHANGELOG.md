@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The generated site config has a `csp.yaml` with TYPO3's default Content Security Policy, extended for Google Fonts when `typo3-google-font` is installed.
 - The generated image's entrypoint flushes caches and runs `extension:setup` before Apache starts, so new tables and columns are created on deploy.
 - Generated `.dockerignore` (keeps `vendor/`, `node_modules/` and `var/` out of the build context) and `public/fileadmin/.htaccess` (hardening for user uploads).
+- `typo3-gallery` (photo albums with a lightbox) in the extension catalog, at `^1.0`.
+- Generated `bin/deploy.sh` for deploying on a server without Docker: it takes a lock, refuses to run over local changes in tracked files, pulls with `--ff-only` and re-runs its pulled version, then runs `composer install --no-dev`, `pnpm install` and `pnpm build`, `extension:setup`, `cache:flush` and `cache:warmup`.
 - Unit tests for the composer.json, site config, settings and Docker generators.
 - README sections on the available extensions, the development SSL certificate, the Docker stack, the template layout and running the installer in a container. Also a Claude Code skill (`.claude/skills/typo3-web-install/`) with a walkthrough and an installer Dockerfile.
 

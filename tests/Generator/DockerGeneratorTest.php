@@ -44,6 +44,16 @@ final class DockerGeneratorTest extends TestCase
         self::assertStringNotContainsString('/var/www/html/public' . "\n", $compose);
     }
 
+    public function testProxyPassesTheHostHeader(): void
+    {
+        $this->generate([]);
+
+        $proxyConf = file_get_contents($this->tempDir . '/proxy/conf/default.conf.template');
+        self::assertIsString($proxyConf);
+        // without it TYPO3 sees "Host: http_web" and fails its trusted hosts check with a 500
+        self::assertStringContainsString('proxy_set_header Host $http_host;', $proxyConf);
+    }
+
     public function testEnvHoldsTheSecretsQuoted(): void
     {
         $this->generate([]);
